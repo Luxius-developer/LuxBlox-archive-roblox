@@ -76,6 +76,7 @@ object ApiClient {
     private fun errorMessage(raw: String, code: Int): String {
         val json = runCatching { JSONObject(raw) }.getOrNull()
         return json?.optString("message")?.takeIf { it.isNotBlank() }
+            ?: json?.optString("ErrorMessage")?.takeIf { it.isNotBlank() }
             ?: json?.optString("errors")?.takeIf { it.isNotBlank() }
             ?: "Сервер ответил с ошибкой ($code)"
     }
