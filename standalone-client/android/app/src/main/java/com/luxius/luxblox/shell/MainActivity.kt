@@ -123,7 +123,7 @@ class MainActivity : Activity() {
     private fun field(hintText: String, secret: Boolean = false) = EditText(this).apply {
         hint = hintText
         textSize = 16f
-        singleLine = true
+        setSingleLine(true)
         setTextColor(0xFFFFFFFF.toInt())
         setHintTextColor(0xFFB0B0B0.toInt())
         setPadding(dp(14), dp(12), dp(14), dp(12))
