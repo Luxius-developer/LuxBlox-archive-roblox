@@ -21,7 +21,18 @@ object ApiClient {
         accountRequest("/v2/signup", JSONObject().put("username", username).put("password", password))
 
     @Synchronized
-    fun logout(): ApiResult = request("/v2/logout", JSONObject())
+    fun logout(): ApiResult {
+        val first = requestRaw("/v2/logout", JSONObject(), null)
+        if (first.first in 200..299) return ApiResult(true, "Вы вышли")
+        val csrf = first.third["X-CSRF-TOKEN"]?.firstOrNull()
+            ?: first.third["x-csrf-token"]?.firstOrNull()
+        if (first.first == 403 && !csrf.isNullOrBlank()) {
+            val retry = requestRaw("/v2/logout", JSONObject(), csrf)
+            return if (retry.first in 200..299) ApiResult(true, "Вы вышли")
+            else ApiResult(false, errorMessage(retry.second, retry.first))
+        }
+        return ApiResult(false, errorMessage(first.second, first.first))
+    }
 
     @Synchronized
     fun authenticated(): ApiResult {
